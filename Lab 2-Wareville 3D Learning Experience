@@ -1,0 +1,82 @@
+# TryHackMe: Wareville 3D Learning Experience — Full Lab Walkthrough
+
+## 📌 Overview
+This repository documents the step-by-step walkthrough and technical actions performed across three interactive cybersecurity labs in the **TryHackMe Wareville 3D Learning Experience** (`Advent of Cyber 2026`). The labs cover hardware architecture classification, Internet of Things (IoT) attack surface reduction, and digital forensics evidence triage.
+
+---
+
+## 🛠️ Lab 1: Computer Types & Job Role Matching
+
+### Objective
+Audit the Wareville office environment and match each computing task/workstation to its appropriate hardware classification.
+
+### Step-by-Step Execution
+1. **Initialize the Digital Assistant:**
+   - Open the in-game **Digital Assistant** smartphone interface (`Tab` / UI icon) to inspect active tasks and scan room hardware.
+2. **Audit User Workstations:**
+   - Inspect the primary office desks equipped with monitors, keyboards, and desktop towers.
+   - Classify these systems as **Personal Computers / Workstations** designed for general-purpose end-user tasks.
+3. **Inspect Infrastructure & Backend Systems:**
+   - Move toward the glass-partitioned infrastructure/server area to identify high-capacity rack/tower hardware.
+   - Classify these systems as **Servers** dedicated to hosting network services, data storage, and centralized resources.
+4. **Identify Standalone Appliances:**
+   - Inspect the office coffee machine and single-purpose hardware.
+   - Classify them as **Embedded Systems**—specialized microcontrollers built to perform a single dedicated function without general computing capabilities.
+5. **Verify Task Completion:**
+   - Confirm via the Digital Assistant prompt that all job roles are matched to the correct computer architectures.
+
+---
+
+## 📡 Lab 2: IoT Device Discovery & Network Isolation
+
+### Objective
+Scan the Wareville office for active Internet of Things (IoT) devices connected to the local network and disconnect them to eliminate unauthorized entry points.
+
+### Step-by-Step Execution
+1. **Differentiate Networked vs. Offline Hardware:**
+   - Exclude standalone embedded devices (e.g., offline coffee maker) that do not communicate over Wi-Fi or LAN.
+   - Target smart devices capable of sending/receiving telemetry or remote commands over the network.
+2. **Locate & Disconnect Device 1 — Smart Thermostat:**
+   - Navigate to the wall-mounted climate control panel (`22°C` display).
+   - Interact with the device and review the Digital Assistant readout confirming remote smartphone temperature control.
+   - Disconnect the smart thermostat from the office network.
+3. **Locate & Disconnect Device 2 — Networked Printer:**
+   - Move through the office to the multi-tray enterprise printer located near the partition.
+   - Identify it as a network-connected peripheral accessible over the local network.
+   - Disconnect the printer from the network.
+4. **Locate & Disconnect Device 3 — Smart Speaker / Digital Assistant Hub:**
+   - Search the surrounding desks and shelving units for the connected voice-assistant hub.
+   - Disconnect the smart hub from the network.
+5. **Confirm Isolation:**
+   - Check the Digital Assistant notification verifying: *"That's it! You matched every job to the right computer, then found the IoT devices and got them off the network."*
+
+---
+
+## 🔍 Lab 3: Digital Forensics Lab (Case File – 02-B)
+
+### Objective
+Triage five recovered breach evidence files sent via email, assign each artifact to the proper computing hardware for processing, and extract **5/5** threat actor clues.
+
+### Step-by-Step Execution
+1. **Review the Case Briefing (`CASE FILE – 02-B`):**
+   - Open the Digital Forensics folder and read the briefing: five evidence files recovered from the breach scene have been delivered to the inbox, each requiring a specific type of computer to process.
+2. **Read & Triage Evidence Emails (`EVIDENCE` Tab):**
+   - Open each of the five emails carefully to determine the file size, format, and computational workload required (e.g., heavy log parsing, decryption/cracking, standard document analysis, or specialized hardware extraction).
+3. **Select Appropriate Processing Hardware (`DEVICES` Tab):**
+   - Match each evidence file to the corresponding computing device capable of handling that specific forensic workload.
+4. **Process Evidence & Extract Clues:**
+   - Execute processing on each matched device to recover the five indicators of compromise (IoCs):
+     1. **Attack Started** — Initial intrusion timestamp
+     2. **Geolocation** — Physical/regional origin trace
+     3. **IP Address** — Network source address
+     4. **Alias** — Threat actor handle/identifier
+     5. **Device Serial Number** — Hardware serial identifier
+5. **Log Clues into Case File:**
+   - Attach each recovered clue to the case clipboard until the status indicator reads **`5/5 CLUES FOUND`**.
+
+---
+
+## 📌 Key Security Takeaways
+- **Asset Inventory:** Accurate classification of workstations, servers, and embedded devices is the baseline for network defense.
+- **IoT Attack Surface Management:** Smart devices (thermostats, printers, hubs) frequently lack strong endpoint security and should be isolated on dedicated VLANs or disconnected when unnecessary.
+- **Forensic Triage:** Effective incident response requires matching evidence artifacts to the right processing hardware to extract reliable timelines and attacker attribution.
