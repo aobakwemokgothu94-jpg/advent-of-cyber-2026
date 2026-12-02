@@ -1,0 +1,47 @@
+# TryHackMe: Advent of Cyber 2026 — Day 1: Who's Home?
+
+## 📌 Room Overview
+- **Event:** TryHackMe Advent of Cyber 2026 (`127.0.0.1 Alone`)
+- **Challenge:** Day 1 — *Who's Home?*
+- **Focus Areas:** Windows Operating System Fundamentals, User Account Auditing, Event Log Forensics, Incident Containment
+
+---
+
+## 🎯 Objective
+Investigate a suspected compromise on a Wareville Windows system by identifying local user accounts, analyzing account creation and logon timestamps in Windows Event Viewer, verifying staff alibis, and disabling the threat actor's rogue account.
+
+---
+
+## 🛠️ Step-by-Step Walkthrough
+
+### 1. Audit Local User Accounts & Privileges
+1. Open the **Local Users and Groups** management console (`lusrmgr.msc`) on the target Windows machine.
+2. Navigate to the **Users** folder to enumerate all configured local accounts on the workstation.
+3. Inspect each user's **Properties** (`General` and `Member Of` tabs) to identify standard users versus accounts with elevated **Administrators** privileges.
+
+### 2. Investigate Account Creation Events in Event Viewer
+1. Launch **Windows Event Viewer** and navigate to **Windows Logs > Security**.
+2. Filter the current log by **Event ID `4720`** (*A user account was created*) to identify newly provisioned accounts.
+3. Review the event details (`Subject` and `Target Account` fields) to determine:
+   - Which account created the new user (confirming compromised `Administrator` privileges).
+   - The exact timestamp of creation (identifying suspicious after-hours activity, e.g., `23:41:09`).
+
+### 3. Correlate Logon Activity
+1. Filter the **Security** log by **Event ID `4624`** (*An account was successfully logged on*).
+2. Match the suspicious account creation timestamps with subsequent logon sessions occurring outside normal business hours.
+
+### 4. Verify Employee Alibis
+1. Open the local **Email Client** and check the **Notice Board** on the system to cross-reference active user accounts against legitimate staff tasks.
+2. Rule out authorized personnel (such as **Vihari**, verified via the Employee of the Month email and notice board posting) to isolate the impostor account.
+
+### 5. Contain the Threat (Disable the Rogue Account)
+1. Return to **Local Users and Groups (`lusrmgr.msc`) > Users**.
+2. Double-click the identified rogue user account to open its **Properties**.
+3. Check the box for **Account is disabled**, then click **Apply** and **OK** to lock the attacker out without destroying forensic artifacts.
+
+---
+
+## 📌 Key Security Takeaways
+- **Principle of Least Privilege (PoLP):** Compromised administrator accounts allow attackers to establish persistence by creating rogue local accounts.
+- **Event Log Correlation:** Combining **Event ID `4720`** (account creation) with **Event ID `4624`** (successful logon) quickly exposes unauthorized persistence mechanisms.
+- **Containment Best Practices:** Disabling a suspicious account preserves its Security Identifier (SID), group memberships, and log history for further forensic investigation, whereas deleting it removes valuable evidence.
