@@ -1,0 +1,45 @@
+# 🎄 TryHackMe: Advent of Cyber 2026 — Day 2
+## 🔑 Key Under the Mat (Password Security & Authentication)
+
+![TryHackMe](https://shields.io)
+![Day](https://shields.io)
+![Status](https://shields.io)
+
+---
+
+### 📌 Room Overview
+In **Day 2: Key Under the Mat**, McSkidy and Elf Robin investigate weak password practices across Wareville. Using the interactive **PassSec** simulator, this room demonstrates how attackers exploit predictable passwords, public OSINT clues, and credential reuse—and how defenders stop them with long passphrases, password managers, and Multi-Factor Authentication (MFA).
+
+### 🎯 Learning Objectives
+- Identify common password weaknesses (dictionary words, keyboard walks, predictable leetspeak substitutions, and personal information).
+- Understand password cracking and account takeover techniques: **Brute-Force**, **Dictionary Attacks**, **Credential Stuffing**, and **Targeted Guessing**.
+- Apply strong password hygiene using **length** (4+ random-word passphrases or 13+ character random strings).
+- Secure accounts with a **Password Manager** (protected by a single strong **Master Password**) and **Multi-Factor Authentication (MFA)**.
+
+---
+
+### 🛠️ Challenge Walkthrough & Solutions
+
+#### Tasks 1–4: Password Security Fundamentals
+
+| Question | Answer |
+| :--- | :--- |
+| Attacker technique that reuses leaked passwords across services | `Credential Stuffing` |
+| Error users make with passwords like `qwerty` or `1qaz2wsx` | `Keyboard walk pattern` |
+| Most important best practice in a password | `Length` |
+| Single password you must remember when using a password manager | `Master password` |
+
+#### Task 5: PassSec Mini-Challenges
+1. **The Break-In** — Audited 20 passwords to separate weak patterns (short strings, single words, years, leetspeak) from strong 4-word passphrases and 15-character random strings.
+   - **Flag:** `THM{Ch3ckl1st_B34ts_H4ck3rs}`
+2. **The Stalker's Notebook** — Mined public social media posts (pet names, birth years, teams, cities) to simulate targeted password guessing and cracked three elf accounts (`Bessie2015`, `Milo2019`, `Tom2011`).
+   - **Flag:** `THM{Y0ur_P0st5_4r3_Clu35}`
+3. **The Spare Key** — Tested credential stuffing from a leaked service across reused logins, observed MFA blocking unauthorized access to CloudDrive, and secured the accounts with unique generated passwords.
+   - **Flag:** `THM{MFA_St0ps_Br34ch3s}`
+
+---
+
+### 🛡️ Key Takeaways
+- **Length beats complexity:** Predictable swaps like `P@ssw0rd` or `C0co1994` are automatically tested by modern cracking tools, whereas random multi-word passphrases dramatically increase entropy.
+- **Stop password reuse:** A single data breach compromises every account sharing that password unless unique credentials are stored in a password manager.
+- **Enable MFA everywhere:** Even when credentials leak, MFA acts as a critical second barrier against account takeover.
