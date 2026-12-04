@@ -1,0 +1,60 @@
+# 🎄 TryHackMe: Advent of Cyber 2026 — Day 3: Gone Phishing
+
+**Room:** [Gone Phishing](https://tryhackme.com)  
+**Difficulty:** Beginner Friendly  
+**Category:** Social Engineering / Phishing Awareness  
+
+---
+
+## 📖 Scenario Overview
+Everyone in Wareville received a suspicious email—except McSkidy. In this challenge, we step into McSkidy's shoes to analyze incoming messages in the **Wareville Mail** inbox, identify social engineering tactics, spot lookalike domains, and separate legitimate internal emails from phishing attempts.
+
+---
+
+## 🧠 Key Concepts Learned
+* **Social Engineering:** Phishing targets human psychology rather than software vulnerabilities to trick users into taking unsafe actions.
+* **Persuasion Levers:** Attackers manufacture false **urgency**, scarcity, fear of account loss, or too-good-to-be-true rewards to bypass critical thinking.
+* **Technical Red Flags:**
+  * **Sender Verification:** Always expand the sender details to verify the true email address (`@wareville.thm`) rather than trusting the display name.
+  * **Link Hovering:** Hover over buttons and hyperlinks to inspect the true destination URL before clicking.
+  * **Lookalike Domains (Typosquatting):** Watch for subtle character swaps (e.g., capital `I` replacing lowercase `l` in `wareviIIe.thm`) or external domains masquerading as internal services (`tbfc-holiday-2026.thm`, `wareville-secure-alerts.net`).
+* **Second-Channel Verification:** When receiving an unexpected or urgent request, verify it through a separate, known-good communication channel before acting.
+
+---
+
+## ✅ Walkthrough & Answers
+
+### Task 2: Why Phishing Works
+1. **What is the general category of attack this makes it?**  
+   `Social engineering`
+2. **Which persuasion lever does that time pressure create?**  
+   `Urgency`
+3. **Phishing therefore targets ______ rather than machines?**  
+   `People`
+
+### Task 3: Reading the Red Flags
+1. **On a desktop, what action lets you preview a link's true destination without clicking it?**  
+   `Hover`
+2. **What kind of deceptive domain uses a capital `I` where a lowercase `l` should be?**  
+   `Lookalike domain`
+3. **Before acting on an unexpected request, confirm it through a separate, known-good route. What is this route called?**  
+   `Second channel`
+
+### Task 4: The Verdict (Wareville Mail Analysis)
+
+| Email Subject | Verdict | Key Indicator |
+| :--- | :---: | :--- |
+| Unusual Sign-In Detected on Your Account | **Phishing** | Link points to `wareville-secure-alerts.net` instead of `wareville.thm` |
+| Your TBFC Cloud Drive Account Has Been Blocked | **Phishing** | Typosquatted domain (`wareviIIe.thm-file-restore.net`) + high urgency |
+| 2027 Benefits Enrollment Is Now Open | **Legitimate** | Official `wareville.thm/hr/benefits` link + personalized greeting |
+| You've Won! Claim Your TBFC Rewards Seasonal Bundle | **Phishing** | External `.biz` link (`giftclaim-portal.biz`) + fake $250 prize |
+| Social Media Manager Opportunity, Google AI | **Phishing** | External link (`zoom-webinars.us`) + unsolicited job bait |
+| A Free World Cup 2026 Fan Bundle Is Waiting for You | **Phishing** | External `.info` link (`fanbundle-rewards.info`) + artificial scarcity |
+| Your Order Has Shipped, Track Your Package | **Phishing** | External `.info` link (`parcel-post-updates.info`) + generic greeting |
+| We Spotted Unusual Activity on Your TBFC Cloud Account | **Phishing** | Illogical "80% off renewal" offer tied to a security alert |
+| TBFC Monthly Update: December Wins & What's Next | **Legitimate** | Official `wareville.thm/news/december-update` link + standard newsletter |
+| Friendly Reminder: Stay Alert for Phishing This Season | **Legitimate** | Personalized greeting (`Hi McSkidy`), no links or requests |
+| You've Earned It: A Fully Paid December Off! | **Phishing** | Lookalike domain (`tbfc-holiday-2026.thm`) + unrealistic reward |
+
+**Final Flag:**  
+`THM{wareville_mcskidy_last_line_of_defense}`
