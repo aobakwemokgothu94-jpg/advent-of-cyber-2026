@@ -1,0 +1,106 @@
+# TryHackMe — Advent of Cyber: Old Ghosts (`linuxcli-aoc2026`)
+
+## Room Overview
+* **Platform:** TryHackMe (Advent of Cyber 2026)
+* **Room / Task:** Task 2 — Old Ghosts (`ECT01-WEB`)
+* **Target OS:** Ubuntu 24.04.4 LTS
+* **Objective:** Perform basic Linux triage on a forgotten server in the Wareville Data Centre, inspect running services, navigate the web directory, and uncover the hidden secret inside a legacy script.
+
+---
+
+## Walkthrough & Commands
+
+### 1. Initial Connection & Orientation
+Connect to the target machine via SSH (`ssh mcskidy@MACHINE_IP`, password `gh05t3d@ut`) or use the in-browser split-screen terminal.
+
+Check the current working directory and list files in the home folder:
+```bash
+pwd
+ls
+```
+* **Output:** `/home/mcskidy` containing `notes.txt`.
+
+Verify the active user, hostname, and system uptime:
+```bash
+whoami
+hostname
+uptime -p
+```
+* **User:** `mcskidy`
+* **Hostname:** `ECT01-WEB`
+* **Uptime:** `up 396 days, 22 hours, 38 minutes` (over a year unattended)
+
+Read the developer notes left in the home directory:
+```bash
+cat notes.txt
+```
+* **Findings:** Notes from November 2025 document early development of a regex-based CLI/CGI project named `ECT01`, ending with `TODO: add guardrails`.
+
+---
+
+### 2. System Health & Service Triage
+Check the OS release, memory usage, and disk space:
+```bash
+lsb_release -a
+free -h
+df -h
+```
+* **OS:** Ubuntu 24.04.4 LTS
+* **Disk Status:** `/` is heavily utilized (`88%` full) due to unrotated logs.
+
+Check overall system service status and verify the web server:
+```bash
+systemctl status
+systemctl status apache2
+```
+* **Findings:** System state is `degraded` (1 failed unit), while `apache2.service` (Apache HTTP Server) is `active (running)`.
+
+---
+
+### 3. Investigating the Web Directory & Extracting the Flag
+Navigate directly to Apache's web directory for `ecto1` and list its contents:
+```bash
+cd /var/www/ecto1
+ls
+```
+* **Files found:** `call-ecto1.sh`, `index.html`, `quotes.txt`.
+
+Inspect `call-ecto1.sh` using a pager or search directly for the flag pattern:
+```bash
+cat call-ecto1.sh | less
+```
+*(Or extract the flag line directly using `grep`:)*
+```bash
+grep THM call-ecto1.sh
+```
+* **Findings:** Inside the `reply()` function under `# Prio 1. Flag trigger`, keyword pattern matching (`secret|code|password|christmas|xmas|sa...`) reveals a hardcoded secret string.
+
+---
+
+## Flag
+* **What is the secret revealed in the script file?**
+  `THM{m3rry_christmas_mcskidy}`
+
+---
+
+## Screenshot Previews
+![01 - SSH Connection](pictures/screenshorts/01-ssh-connection.png)
+*Terminal prompt showing successful login as `mcskidy@ECT01-WEB`.*
+
+![02 - Orientation and Notes](pictures/screenshorts/02-orientation-notes.png)
+*Output of `pwd`, `ls`, `whoami`, `hostname`, `uptime -p`, and `cat notes.txt`.*
+
+![03 - System Triage](pictures/screenshorts/03-system-triage.png)
+*Output of `lsb_release -a`, `free -h`, `df -h`, and `systemctl status apache2`.*
+
+![04 - Script Inspection and Flag](pictures/screenshorts/04-script-flag.png)
+*Output of `cd /var/www/ecto1`, `ls`, and `grep THM call-ecto1.sh` displaying `THM{m3rry_christmas_mcskidy}`.*
+
+![05 - Room Completion](pictures/screenshorts/05-room-completion.png)
+*TryHackMe task submission showing the accepted flag and Mission Debrief screen.*
+
+---
+
+## Key Takeaways & Debrief Summary
+* **Triage Efficiency:** Use full paths (`cd /var/www/ecto1`) and confirm location with `pwd` to avoid unnecessary directory switching during host triage.
+* **Targeted Searching:** Combining `cat` with `less` or filtering directly with `grep` quickly surfaces hardcoded credentials and flags in source scripts.
