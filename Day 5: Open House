@@ -1,0 +1,53 @@
+# Advent of Cyber 2026 — Day 5: Open House (OSINT)
+
+![Room Status](https://shields.io)
+![Category](https://shields.io)
+![Event](https://shields.io)
+
+## 📋 Overview
+This writeup covers **Day 5: Open House** from TryHackMe's **Advent of Cyber 2026**. The room explores **Open-Source Intelligence (OSINT)** techniques—demonstrating how exposed web files, unlinked directories, and document metadata can be pieced together to uncover internal staff identities on *The Wareville Gazette* website.
+
+---
+
+## 🎯 Learning Objectives
+* Perform passive reconnaissance on public-facing web pages and archives.
+* Identify sensitive or unlinked paths disclosed via `robots.txt`.
+* Extract hidden document metadata (such as system usernames) using `exiftool`.
+* Correlate leaked handles across multiple sources to identify real individuals.
+
+---
+
+## 🛠️ Tools Used
+* **Web Browser (Firefox)** — Web enumeration & file retrieval
+* **`exiftool`** — Extracting metadata from downloaded PDF documents
+
+---
+
+## 🔍 Walkthrough
+
+### Task 1: Everybody Got the Same Email
+* Reviewed the initial scenario briefing introducing *The Wareville Gazette* and the investigation into leaked internal information.
+
+### Task 2: Looking Up Wareville
+* Inspected *The Wareville Gazette* web application (`http://<TARGET_IP>/`) and enumerated exposed pages, including the internal **Contributor Archive** (`/archive/`).
+* Identified internal newsdesk byline handles (`mholloway`, `jfrostwood`, etc.) alongside biographical details of the editorial staff.
+
+### Task 3: What the Town Gave Away
+1. **Enumerating `robots.txt`:**
+   Visited `http://<TARGET_IP>/robots.txt` to check for disallowed paths and discovered an unlinked directory hosting the Gazette's annual report.
+2. **Downloading the Exposed PDF:**
+   Navigated to the disallowed path and saved `WarevilleGazetteAnnualReport2025.pdf` to `~/Downloads`.
+3. **Inspecting Metadata with `exiftool`:**
+   Ran `exiftool` on the downloaded report to inspect embedded document properties:
+   ```bash
+   exiftool ~/Downloads/WarevilleGazetteAnnualReport2025.pdf
+   ```
+   The `Author` field revealed the computer login username of the staff member who created the file.
+4. **Correlating Identity:**
+   Matched the metadata username back to the **Contributor Archive** to identify the exact Gazette staff member responsible for the report.
+
+---
+
+## 🛡️ Key Takeaways & Remediation
+* **Never rely on `robots.txt` for security:** `robots.txt` is publicly accessible and acts as a roadmap to unlinked directories. Enforce proper authentication and access controls instead.
+* **Strip metadata before publishing:** Office documents and PDFs automatically embed system usernames, software versions, and timestamps. Sanitize files using `exiftool -all= <file>` prior to public release.
