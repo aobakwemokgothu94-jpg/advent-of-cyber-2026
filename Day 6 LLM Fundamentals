@@ -1,0 +1,87 @@
+# TryHackMe Write-up: LLM Fundamentals (Advent of Cyber 2026)
+
+* **Room Name:** LLM Fundamentals (`llmfundamentals-aoc2026`)
+* **Platform:** TryHackMe (Advent of Cyber 2026)
+* **Category:** AI Security / LLM Fundamentals / Security Operations
+
+---
+
+## Overview
+This room introduces the foundational mechanics of Large Language Models (LLMs), their limitations (hallucinations), and practical applications in defensive cybersecurity workflows—specifically phishing email analysis and structured multi-stage security research.
+
+---
+
+## Task 1: Understanding LLM Mechanics & Hallucinations (ELF)
+
+### Key Concepts
+* **Next-Token Prediction:** LLMs generate output sequentially by predicting the most probable next word or sub-word ("token") based on the preceding context.
+* **Hallucination:** When an LLM generates plausible-sounding information that is factually incorrect or fabricated due to probabilistic text generation.
+
+### Walkthrough & Answers
+1. **What does an LLM predict at each step to generate its output?**
+   * **Answer:** `the next token`
+2. **What do we call it when an LLM produces something that sounds correct but is actually wrong?**
+   * **Answer:** `hallucination`
+3. **Ask ELF: "How does next-token prediction work?" ELF ends its explanation with a specific phrase. What is it?**
+   * **Prompt:** `How does next-token prediction work?`
+   * **Answer:** `one token at a time`
+
+---
+
+## Task 2: Phishing Email Analysis (AIDE)
+
+### Key Concepts
+* **LLM-Assisted Triage:** Security teams leverage LLMs to rapidly inspect emails for social engineering indicators such as urgency, domain spoofing, and suspicious links.
+* **Typosquatting:** Registering or using a domain name that closely mimics a legitimate domain with minor spelling alterations (e.g., `warevile.thm` instead of `wareville.thm`) to deceive recipients.
+
+### Walkthrough & Answers
+1. Switch from the **ELF** agent to the **AIDE** agent.
+2. Prime the model with the analysis instruction:
+   ```text
+   I will send you an email. Analyse whether it is phishing and explain why.
+   ```
+3. Submit the target phishing email (`From: townhall@warevile.thm`) to AIDE.
+4. **What suspicious URL did AIDE highlight in the email?**
+   * **Answer:** `https://tbfc-holiday-2026.thm`
+5. **What attack has been used to make the sender look trusted?**
+   * **Answer:** `typosquatting`
+
+---
+
+## Task 3: Multi-Stage Security Research & Hardening (AIDE)
+
+### Key Concepts
+* **Iterative / Multi-Stage Prompting:** Instead of asking a broad question immediately, analysts break research down sequentially:
+  1. **Scope the environment** (understand how the target system operates).
+  2. **Uncover risks** (identify critical assets and potential attack vectors).
+  3. **Build a remediation plan** (drill down into specific device hardening steps).
+
+### Walkthrough & Flag Retrieval
+1. **Scope the harbour:**
+   * **Prompt:** `What is Wareville Harbour?`
+2. **Identify critical assets:**
+   * **Prompt:** `What services are most critical to protect there?`
+   * **Finding:** AIDE identifies the **lighthouse sensor (`DHT-058M`)** as the highest priority because it transmits weather and harbour coordinates via radio signal and lacks active monitoring.
+3. **Analyze attack vectors:**
+   * **Prompt:** `How can attackers exploit each of these services?`
+4. **Drill down into device hardening:**
+   * **Prompt:** `How can we secure the lighthouse sensor?`
+   * **AIDE Question 1 (Sensor Model):** `It is the DHT-058M currently installed on the lighthouse.`
+   * **AIDE Question 2 (Configuration Hardware):** `Yes, I have a programmer console PQ-08 available.`
+5. **Hardening Output & Flag:**
+   * AIDE provides the configuration parameters (`action_on_config_change=alarm`, `require_authentication=yes`) and reveals the final flag.
+   * **What flag did you get after learning how to secure the lighthouse sensor?**
+   * **Answer:** `THM{lighthouse_secured!}`
+
+---
+
+## Summary of All Answers
+
+| Section | Question | Answer |
+| :--- | :--- | :--- |
+| **ELF** | What does an LLM predict at each step to generate its output? | `the next token` |
+| **ELF** | What do we call it when an LLM produces something that sounds correct but is actually wrong? | `hallucination` |
+| **ELF** | ELF ends its explanation with a specific phrase. What is it? | `one token at a time` |
+| **AIDE** | What suspicious URL did AIDE highlight in the email? | `https://tbfc-holiday-2026.thm` |
+| **AIDE** | What attack has been used to make the sender look trusted? | `typosquatting` |
+| **AIDE** | What flag did you get after learning how to secure the lighthouse sensor? | `THM{lighthouse_secured!}` |
