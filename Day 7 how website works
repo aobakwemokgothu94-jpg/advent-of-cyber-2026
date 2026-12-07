@@ -1,0 +1,47 @@
+# TryHackMe: Advent of Cyber 2026 – Day 7
+**Room:** How Websites Really Work (`webbasics-aoc2026-hap1rzb4an`)  
+**Topic:** Web Fundamentals, HTML/CSS/JS, DNS Resolution, & HTTP Requests/Responses
+
+## 📖 Room Overview & Preview
+In Day 7 of Advent of Cyber 2026, we investigate a phishing campaign targeting Wareville (`https://tbfc-holiday-2026.thm`) orchestrated by the **GET Bandits** (Echo and Techno). By inspecting a saved local copy of the phishing portal, we break down how browsers render web pages, resolve domain names via DNS, and exchange data with web servers over HTTP.
+
+### Key Concepts Covered
+* **Front-End Building Blocks:**
+  * **HTML:** Structures the web page content using tags (e.g., `<p>`, `<h1>`, `<form>`).
+  * **CSS:** Controls visual styling, layout, and colors (e.g., `#fdf6e3` background).
+  * **JavaScript:** Adds dynamic interactivity, animations, and client-side logic.
+* **DNS Resolution:** Translating human-readable domain names (`tbfc-holiday-2026.thm`) into machine-readable IP addresses (`10.10.87.42`).
+* **HTTP Methods & Headers:**
+  * `GET` requests retrieve resources from a server, while `POST` requests submit form data (such as credentials) to an endpoint (`/submit`).
+  * Request headers like `User-Agent` identify the client browser (`Mozilla/5.0`), and server responses return status codes like `200 OK` to indicate success.
+
+---
+
+## 🛠️ Task Walkthrough & Answers
+
+### Task 1: Introduction
+* **Objective:** Understand the scenario behind the Wareville holiday phishing lure.
+* **Status:** Completed
+
+### Task 2: How a Web Page is Made
+* **What language defines the structure of web pages and uses tags like `<p>`?**  
+  `HTML`
+* **In the demo site (View Site → The Code - What the developer sees), what is the hex value of the page's background?**  
+  `#fdf6e3`
+* **What language can be used for web page animation and interactivity?**  
+  `JavaScript`
+
+### Task 3: GET Bandits and Their Site
+* **What is the IP address of the malicious `tbfc-holiday-2026.thm` domain?**  
+  `10.10.87.42`
+* **What User-Agent header did the browser provide?**  
+  `Mozilla/5.0`
+* **And what status code did the web server return?**  
+  `200`
+
+---
+
+## 🏆 Completion Summary
+* **Tasks Completed:** 3/3 (100%)
+* **Points Earned:** 48
+* **Reward:** 1 Advent of Cyber Ticket
