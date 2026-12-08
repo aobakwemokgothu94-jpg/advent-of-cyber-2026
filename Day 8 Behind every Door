@@ -1,0 +1,60 @@
+# TryHackMe — Advent of Cyber 2026 (Day 8): Behind Every Door
+
+## 📌 Room Overview
+* **Event:** Advent of Cyber 2026 (`127.0.0.1 Alone`)
+* **Challenge:** Day 8 — Behind Every Door (`directorybruteforcing-aoc2026-x8fj2k4rqp`)
+* **Category:** Web Application Security / Reconnaissance & Enumeration
+* **Tools Used:** Gobuster, `curl`, Web Browser (Firefox)
+
+---
+
+## 🎯 Objectives
+* Understand how web servers expose unlinked directories and sensitive configuration files.
+* Perform automated directory and file brute-forcing using **Gobuster**.
+* Locate and inspect an exposed `.env` configuration file containing hardcoded credentials.
+* Authenticate into the hidden administrative dashboard to capture the target flag.
+
+---
+
+## 🔍 Walkthrough & Methodology
+
+### 1. Directory & File Enumeration
+Using **Gobuster** with the `common.txt` wordlist and file extension enumeration (`-x env`), we scanned the target web server (`Wareville Gazette`) to uncover hidden routes and configuration files:
+
+```bash
+gobuster dir -u http://<TARGET_IP> -w /usr/share/wordlists/dirb/common.txt -x env
+```
+
+**Key Findings:**
+* `/admin` (`Status: 301`) — Redirects to the administrative login portal (`/admin/`).
+* `/config.env` (`Status: 200`) — Publicly accessible environment configuration file.
+* `/index.html` (`Status: 200`) — Main landing page.
+
+---
+
+### 2. Inspecting the Exposed Configuration File
+Navigating to `http://<TARGET_IP>/config.env` (or querying it via `curl`) revealed plaintext application environment variables, including hardcoded administrator credentials:
+
+```bash
+curl http://<TARGET_IP>/config.env
+```
+
+```env
+APP_NAME=Wareville Gazette
+CMS_USERNAME=admin
+CMS_PASSWORD=************
+```
+
+---
+
+### 3. Administrative Access & Flag Capture
+Using the discovered credentials from `config.env`, we logged into the Wareville Gazette Staff Portal at `http://<TARGET_IP>/admin/` and accessed the Staff Dashboard to retrieve the flag:
+
+* **Flag:** `THM{WEBSITE_HACKED001}`
+
+---
+
+## 🛡️ Remediation & Key Takeaways
+* **Restrict Sensitive Files:** Never store `.env` or backup configuration files inside the public web root (`/var/www/html`). Configure web server rules (Nginx/Apache) to deny external HTTP access to dotfiles (`.*`).
+* **Enforce Access Controls:** Protect administrative endpoints behind network-level restrictions (VPN/IP allowlisting) and multi-factor authentication (MFA) rather than relying on security through obscurity.
+* **Secrets Management:** Store application secrets in dedicated environment variables or a secrets manager outside version control and publicly served directories.
