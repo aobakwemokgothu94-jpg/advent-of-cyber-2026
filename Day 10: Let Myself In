@@ -1,0 +1,51 @@
+# 🎄 TryHackMe: Advent of Cyber 2026 — Day 10: Let Myself In
+
+- **Room:** Let Myself In (`sqli-aoc2026-doaxahxvpp`)
+- **Topic:** SQL Injection (Authentication Bypass) & Secure Coding Defense
+- **Difficulty:** Easy
+
+---
+
+## 🎯 Challenge Overview
+
+In Day 10 of Advent of Cyber 2026, we investigate an authentication portal vulnerable to **SQL Injection (SQLi)**. By manipulating how user-supplied input is concatenated into backend database queries, we bypass login authentication, access the administrative dashboard, retrieve the flag, and review how to remediate the flaw.
+
+---
+
+## 🔍 Vulnerability & Exploitation Walkthrough
+
+1. **Identifying Dynamic Query Construction:**
+   The login form directly interpolates user input into a SQL `SELECT` statement without sanitization or parameterization:
+   ```sql
+   SELECT * FROM users WHERE username = '<USER_INPUT>' AND password = '<PASSWORD_INPUT>';
+   ```
+
+2. **Crafting the Authentication Bypass Payload:**
+   Using a classic boolean-based SQLi payload in the username field:
+   ```sql
+   ' OR 1=1 -- 
+   ```
+   - `'` closes the string literal early.
+   - `OR 1=1` forces the `WHERE` condition to always evaluate to `TRUE`.
+   - `-- ` turns the remainder of the query (the password check) into a SQL comment so the database engine ignores it.
+
+3. **Result:**
+   The database returns the first user record (the administrator account), granting unauthorized access to the admin dashboard and revealing the flag.
+
+---
+
+## 🛡️ Remediation & Defense
+
+- **Parameterised Queries (Prepared Statements):** Separate SQL logic from user input so the database treats supplied values strictly as literal data rather than executable SQL commands.
+- **Least Privilege:** Restrict database account permissions so web applications only have access to required tables and operations.
+
+---
+
+## ✅ Room Questions & Answers
+
+| Question | Answer |
+| :--- | :--- |
+| What type of vulnerability allows an attacker to manipulate SQL queries through user input? | `SQL Injection` |
+| What is the flag displayed on the admin dashboard after successfully bypassing the login? | `THM{SN34K3D_P45T_TH3_FR0NT_D00R}` |
+| What type of SQL query defence treats user input as data rather than executable code? | `Parameterised Queries` |
+| In SQL, what is the name for the `--` sequence that tells the database to ignore the rest of a line? | `Comment` |
