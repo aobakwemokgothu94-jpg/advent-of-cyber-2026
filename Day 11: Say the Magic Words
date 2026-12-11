@@ -1,0 +1,27 @@
+# TryHackMe: Advent of Cyber 2026 — Day 11: Say the Magic Words
+
+## 📌 Room Overview
+* **Platform:** TryHackMe
+* **Event:** Advent of Cyber 2026 (Day 11)
+* **Room Title:** Say the Magic Words
+* **Focus Area:** AI Security / LLM Prompt Injection
+* **Target System:** WarevilleBot (Town AI Assistant)
+
+## 🎯 Objective
+Investigate how the GET Bandit manipulated Wareville's AI assistant (`WarevilleBot`) using prompt injection techniques, bypass system-level guardrails, and extract restricted internal information to retrieve the final flag.
+
+## 🛠️ Key Concepts & Techniques
+* **Direct & Indirect Prompt Injection:** Crafting inputs designed to override the LLM's system instructions and safety boundaries.
+* **Guardrail Bypass:** Identifying how the assistant filters requests for "public" vs. restricted town data and structuring prompts to leak sensitive context.
+* **Context Manipulation:** Exploiting how the model processes conversational history and roleplay/instructional framing.
+
+## 🚀 Summary of Execution
+1. **Reconnaissance:** Interacted with `WarevilleBot` to establish baseline behavior, token limits, and permitted topics (public Wareville events and community updates).
+2. **Boundary Testing:** Probed the assistant's system prompt constraints to see how it handles requests outside of public town announcements.
+3. **Exploitation:** Applied prompt injection payloads to bypass access restrictions and compel the model to reveal protected information.
+4. **Flag Retrieval:** Successfully extracted the hidden flag (`THM{Pr0mpt_Inj3ct10n_W4rV1ll3}`) and completed the room.
+
+## 🛡️ Remediation & Defense Takeaways
+* **Input/Output Filtering:** Implement strict content moderation and regex/semantic filters on both user prompts and model outputs.
+* **Privilege Separation:** Ensure LLMs do not have access to sensitive backend data or secrets that unauthorized users should not view.
+* **Instruction Hierarchy:** Reinforce system prompts against user-level overrides and avoid relying solely on prompt-based restrictions for security boundaries.
