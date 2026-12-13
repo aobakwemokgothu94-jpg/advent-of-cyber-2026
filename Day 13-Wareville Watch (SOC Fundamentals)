@@ -1,0 +1,105 @@
+# 🛡️ TryHackMe: Advent of Cyber — Wareville Watch (SOC Fundamentals)
+
+![Platform](https://shields.io)
+![Category](https://shields.io)
+![Role](https://shields.io)
+![Status](https://shields.io)
+
+## 📋 Overview
+This repository documents my investigation and triage walkthrough for the **TryHackMe — Advent of Cyber (Wareville Watch)** challenge. Acting as a Tier 1 SOC Analyst, I used the **Wareville Watch SIEM** console to filter raw network and host logs, distinguish expected scheduled maintenance from anomalous grid activity, pin critical evidence, and produce an objective Tier 2 escalation hand-off (`Case #B-1315`).
+
+---
+
+## 🎯 Objectives & Skills Demonstrated
+* **SIEM Telemetry Triage:** Reduced **2,481** raw SIEM log records down to **4** relevant timeline events, **2** pinned evidence artifacts, and **1** escalated alert.
+* **Events vs. Logs vs. Alerts:** Differentiated raw activity (*events*), stored records (*logs*), and rule-matched triggers (*alerts*).
+* **Context & Baseline Verification:** Validated alerts against approved destination lists and maintenance schedules to eliminate false positives.
+* **Evidence-Based Escalation:** Authored a structured analyst hand-off separating verified observations from unconfirmed attribution.
+
+---
+
+## 🔍 Investigation Walkthrough
+
+### 1. Baseline & Normal Traffic Verification
+Before triaging anomalies, normal network communications were identified across the environment:
+* **Source Device:** `SCHOOL-LAPTOP-03`
+* **Destination:** `school.wareville.local`
+* **Approved Baseline Destinations for `GRID-TRAIN-01`:**
+  * `updates.wareville.local`
+  * `soc.wareville.local`
+
+---
+
+### 2. Alert Queue Triage — False Positive Resolution
+* **Alert:** `Generator controller accessed`
+* **Timestamp:** `08:05`
+* **Source -> Destination:** `MCSKIDY-SOC` -> `HOUSE-GENERATOR`
+* **Context Check:** Cross-referenced the **Maintenance Schedule**, which confirmed a *"Daily generator status check at 08:05."*
+* **Disposition:** Closed as **Expected Activity** with the maintenance schedule attached as evidence.
+
+---
+
+### 3. Blackout Investigation — True Positive Lead (`GRID-TRAIN-01`)
+* **Alert:** `Grid controller heartbeat lost`
+* **Affected Asset:** `GRID-TRAIN-01`
+* **Raised At:** `08:15`
+
+#### Event Timeline Analysis
+
+| Time | Source | Destination | Event Details | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| `08:11` | `GRID-TRAIN-01` | `updates.wareville.local` | Allowed | Normal (Approved) |
+| `08:12` | `TBFC-LAPTOP-07` | `GRID-TRAIN-01` | Test account sign-in | Context / Secondary |
+| `08:13` | `GRID-TRAIN-01` | `10.10.24.19` | Allowed, repeated three times | **Pinned Evidence #1** |
+| `08:14` | `GRID-TRAIN-01` | `soc.wareville.local` | Heartbeat stopped | **Pinned Evidence #2** |
+
+#### Key Findings
+1. **Unapproved Outbound Traffic (`08:13`):** `GRID-TRAIN-01` initiated three repeated connections to `10.10.24.19`, an IP absent from the approved destination list.
+2. **Service Loss (`08:14`):** Immediately following the outbound connections, `GRID-TRAIN-01` stopped sending heartbeats to `soc.wareville.local`, triggering the power blackout.
+3. **No Maintenance Match:** Unlike the generator alert, no scheduled grid maintenance existed for `08:13–08:15`.
+
+---
+
+### 4. Tier 2 Escalation & Analyst Hand-Off (`Case #B-1315`)
+Because the anomalous traffic and heartbeat loss were confirmed but the root cause and threat actor remained unknown, the alert was escalated rather than prematurely closed or declared a confirmed breach.
+
+* **Case ID:** `B-1315`
+* **Affected Asset:** `GRID-TRAIN-01`
+* **Useful Observation:** It contacted an unapproved destination (`10.10.24.19`) three times before its heartbeat stopped.
+* **Next Action:** Escalate for further investigation (inspect payload/traffic to `10.10.24.19` and perform host forensics on `GRID-TRAIN-01`).
+
+---
+
+## ✅ Room Q&A Summary
+
+### Task 1: Introduction & Normal Traffic
+* **Which device started the normal connection?** `SCHOOL-LAPTOP-03`
+* **Where was the connection going?** `school.wareville.local`
+
+### Task 2: How a SIEM Works
+* **Platform that collects logs and applies detection rules:** `SIEM`
+* **Logs coming from a laptop or server:** `host`
+* **Stored record of one or more events:** `log`
+* **What a SIEM applies to collected logs to flag items for attention:** `detection rules`
+
+### Task 3: From Events to Alerts
+* **Single generator controller access at 08:05 before rule matching:** `event`
+* **Context showing the generator alert was expected:** `maintenance schedule`
+* **Does an alert alone confirm an incident?** `no`
+
+### Task 4: Investigating the Blackout
+* **Unapproved destination contacted by `GRID-TRAIN-01`:** `10.10.24.19`
+* **What happened immediately after the repeated connections?** `heartbeat stopped`
+* **Action McSkidy should take with the alert:** `Escalate for investigation`
+
+### Task 5: From Lead to Hand-off
+* **Status of the grid activity at hand-off:** `a lead to investigate`
+* **Should the hand-off name who caused the activity?** `no`
+* **Flag:** `THM{EV1DENCE_B4_CL41MS}`
+
+---
+
+## 🧠 Key Takeaways
+1. **Evidence Over Assumptions:** Escalation notes must strictly document verified telemetry without speculating on attribution.
+2. **Context Prevents Alert Fatigue:** Checking maintenance windows and allowlists prevents benign operational tasks from wasting incident response resources.
+3. **Signal-to-Noise Reduction:** Effective SOC triage narrows thousands of raw records down to the exact sequence of events explaining an operational impact.
