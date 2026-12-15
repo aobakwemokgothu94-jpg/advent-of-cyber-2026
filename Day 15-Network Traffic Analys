@@ -1,0 +1,37 @@
+Advent of Cyber 2026 — Network Traffic Analysis: Catching the GET Bandits
+
+Platform: TryHackMe
+Event: Advent of Cyber 2026
+Room: Network Traffic Analysis (networktrafficanalysis-aoc2026)
+Focus Areas: Packet Analysis, Wireshark, HTTP Stream Inspection, Credential & Indicator Extraction
+
+Scenario Overview
+
+The Wareville Power Grid suffered a sudden blackout after unauthorized requests hit its administrative portal. Using Wireshark and command-line packet inspection tools, this investigation analyzes two packet captures (training.pcapng and blackout.pcapng) to identify attacker tooling, compromised credentials, the targeted shutdown endpoint, and the exfiltrated flag.
+
+Key Investigation Steps & Findings
+
+
+1. Network Fundamentals & Baseline Traffic (training.pcapng)
+
+• Core Concepts: Reviewed packet encapsulation, source/destination IP addressing, and .pcap / .pcapng traffic recordings.
+• HTTP Filtering: Applied the http display filter in Wireshark to isolate unencrypted web traffic and inspected the Destination column to track target hosts.
+• Stream Reconstruction: Used Follow -> HTTP Stream on initial web responses to inspect HTML response bodies and confirm the page title (welcome).
+• Basic Authentication Decoding: Compared rejected (401 Unauthorized) and accepted (200 OK) login requests, expanding the Authorization: Basic header to extract decoded Base64 credentials (townhall:gingerbread).
+
+2. Incident Investigation (blackout.pcapng)
+
+• Attacker Tooling Identification: Filtered HTTP traffic from suspicious internal/external hosts (10.80.106.200) and inspected request headers to uncover a custom automated User-Agent string (GET-Bandits/1.0).
+• Compromised Admin Credentials: Located the accepted administrative login request and decoded the Base64 Authorization header (gridops:black0ut).
+• Malicious Endpoint Discovery: Traced the attacker's POST request targeting the power control endpoint (/admin/blackout), which triggered the grid shutdown response.
+• Flag Extraction: Inspected post-incident traffic streams and extracted the hidden flag (THM{gr1d_g03s_d4rk_1n_w4r3v1ll3}).
+
+Tools & Techniques Used
+
+• Wireshark: Display filters (http), HTTP stream reconstruction, header inspection, and Base64 Basic Auth decoding.
+• Linux CLI (grep): Rapid pattern extraction across raw .pcapng capture files.
+
+Key Takeaways
+
+• Unencrypted HTTP traffic exposes both credentials (via Base64-encoded Basic Authentication) and sensitive administrative endpoints in cleartext.
+• Non-standard User-Agent headers provide high-signal indicators of compromise (IoCs) when hunting automated scripts in packet captures.
