@@ -1,0 +1,106 @@
+TryHackMe: SSH Brute-Force Log Analysis — Complete Room Review
+
+
+Task 1 & 2: Connecting to the Machine
+
+
+SSH Authentication Process
+
+1. Connection: A user connects to the SSH service running on a server.
+2. Username: The user provides the account name they want to access.
+3. Password / SSH Key:
+	• Password Authentication: ssh username@server_ip (server prompts for password).
+	• Key Authentication: ssh -i id_rsa.pem username@server_ip (server verifies matching public key).
+4. Verification: The SSH server checks whether the credentials are correct.
+5. Access: A successful login creates a remote shell session.
+
+Lab Credentials & Connection
+
+• Target IP Address: 10.112.169.71 (cort-srv)
+• AttackBox IP Address: 10.112.187.177
+• Username: analyst
+• Password: Analyst123!
+• Command: ssh analyst@10.112.169.71
+
+Question & Answer
+
+• What UID number do you see after running the id command on the compromised host?
+	• Answer: 1002
+	• Terminal Verification: uid=1002(analyst) gid=1002(analyst) groups=1002(analyst),4(adm),27(sudo)
+
+Task 3: Threat Actor's Side
+
+
+Brute-Force Automation with Hydra
+
+• Manual SSH login attempts (ssh admin@10.10.10.10) are slow and impractical for testing hundreds or thousands of passwords.
+• Attackers use automated brute-force tools like Hydra to test credentials rapidly.
+
+Hydra SSH Syntax
+
+bash
+hydra -l username -P passwords.txt ssh://server_ip
+Use code with caution.
+• -l: Specifies the username to test.
+• -P: Provides a file containing password guesses.
+• ssh://: The service being tested.
+• server_ip: The target machine address.
+
+Question & Answer
+
+• Which tool do attackers regularly use for brute-force attacks?
+	• Answer: Hydra
+
+Task 4 & 5: Ready to Detect & Now Help McSkidy
+
+
+Log Investigation Overview
+
+• Compromised Host: cort-srv (10.112.169.71)
+• Log File Analyzed: /var/log/auth.log.1 (rotated authentication log; /var/log/auth.log only contained current boot/session activity).
+
+Key SSH Log Indicators
+
+• Failed password for invalid user <username> from <ip> port <port> ssh2 — Failed login attempt targeting a username that does not exist on the system.
+• Failed password for <username> from <ip> port <port> ssh2 — Failed login attempt targeting a valid user account that exists on the system.
+• Accepted password for <username> from <ip> port <port> ssh2 — Successful login confirming the password was cracked.
+
+Investigation Commands Used
+
+bash
+# Identify all unique usernames targeted by the attacker IP
+grep "192.168.130.54" /var/log/auth.log.1 | grep -oE "for (invalid user )?[^ ]+" | sort -u
+
+# Find successful logins (existing account and crack timestamp)
+grep -i "accepted password" /var/log/auth.log.1
+Use code with caution.
+
+Raw Log Evidence (/var/log/auth.log.1)
+
+text
+# Sample failed brute-force attempts:
+2026-07-28T10:24:36.907720+00:00 cort-srv sshd[1068]: Failed password for invalid user it-admin from 192.168.130.54 port 49906 ssh2
+2026-07-28T10:24:39.921527+00:00 cort-srv sshd[1081]: Failed password for invalid user it-admin from 192.168.130.54 port 49911 ssh2
+
+# Unique targeted account patterns returned:
+for invalid user it-admin
+for invalid user it-backup
+for it-support
+
+# Successful logins (password cracked):
+2026-07-28T10:27:29.630578+00:00 cort-srv sshd[2036]: Accepted password for it-support from 192.168.130.54 port 50260 ssh2
+2026-07-28T10:34:00.742491+00:00 cort-srv sshd[2355]: Accepted password for it-support from 192.168.130.54 port 50600 ssh2
+Use code with caution.
+
+Questions & Answers
+
+1. Was the server actually under a brute-force attack? (Answer Format: Yea/Nay)
+	• Answer: Yea
+2. Which IP address was used for the brute-force attack?
+	• Answer: 192.168.130.54
+3. Which users were targeted by the brute-force attack? List them in alphabetical order.
+	• Answer: it-admin, it-backup, it-support
+4. Which of the user accounts actually exists on the system?
+	• Answer: it-support
+5. When was the active user's password first cracked during the brute-force attack? (Answer Format: YYYY-MM-DD HH:MM:SS)
+	• Answer: 2026-07-28 10:27:29
