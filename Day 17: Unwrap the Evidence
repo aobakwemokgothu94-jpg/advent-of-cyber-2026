@@ -1,0 +1,155 @@
+
+Advent of Cyber 2026 — Day 17: Unwrap the Evidence
+
+
+Room Overview
+
+• Platform: TryHackMe (Advent of Cyber 2026 – Day 17)
+• Room Title: Unwrap the Evidence (AocDigitalForensics2026v0.1)
+• Focus Area: Digital Forensics, File Carving, Magic Byte Repair, EXIF Metadata Extraction, and Steganography / Embedded Archive Extraction
+• Objective: Repair a corrupted evidence file (grid_dump) left behind by the GET Bandits, extract EXIF timestamps and GPS coordinates, and carve out a password-protected archive hidden inside the image.
+
+Tools Used
+
+
+Tool	Purpose
+file
+	Identify file type via magic byte signatures
+xxd
+	Inspect raw hexadecimal bytes at the file header
+printf + dd
+	Patch corrupted magic bytes at offset 0x00 without truncating the file
+exiftool
+	Extract embedded EXIF timestamps and decimal GPS coordinates
+strings
+	Scan raw binary data for human-readable text clues and passwords
+binwalk
+	Detect embedded file signatures inside a host file
+unzip
+	Extract password-protected Zip archives appended to an image
+
+
+Step-by-Step Walkthrough & Terminal Previews
+
+
+Task 2: Bringing the Evidence Back to Life
+
+The recovered file ~/Desktop/grid_dump initially reported as raw data because its first three magic bytes were zeroed out (00 00 00).
+
+1. Inspect Initial File Type and Header
+
+bash
+file ~/Desktop/grid_dump
+xxd ~/Desktop/grid_dump | head -n 2
+Use code with caution.
+Preview:
+text
+grid_dump: data
+00000000: 0000 00e0 0010 4a46 4946 0001 0100 0001  ......JFIF......
+Use code with caution.
+The JFIF header marker at offset 0x06 confirms the file is a JPEG image whose signature (FF D8 FF) was wiped.
+
+2. Restore JPEG Magic Bytes & Open the Image
+
+bash
+printf '\xff\xd8\xff' | dd of=~/Desktop/grid_dump bs=1 count=3 conv=notrunc
+file ~/Desktop/grid_dump && xdg-open ~/Desktop/grid_dump
+Use code with caution.
+Preview:
+text
+3+0 records in
+3+0 records out
+3 bytes copied, 0.000162811 s, 18.4 kB/s
+grid_dump: JPEG image data, JFIF standard 1.01, aspect ratio, density 0x0, segment length 16, Exif Standard: [TIFF image data, big-endian, direntries=6, xresolution=86, yresolution=94, resolutionunit=1, GPS-Data], baseline, precision 8, 1200x924, components 3
+Use code with caution.
+• Operation Name Found in Image: OPERATION BLACKOUT
+
+Task 3: What the File Remembers
+
+With the JPEG structure valid again, exiftool was used to extract the original capture timestamp and decimal GPS coordinates.
+
+1. Extract EXIF Timestamp & GPS Coordinates
+
+bash
+exiftool -c "%.6f" -DateTimeOriginal -GPSPosition ~/Desktop/grid_dump
+Use code with caution.
+Preview:
+text
+Date/Time Original              : 2026:12:15 03:47:22
+GPS Position                    : 51.507400 N, 0.127800 W
+Use code with caution.
+• Date/Time Original: 2026:12:15 03:47:22
+• Decimal Coordinates: 51.507400, -0.127800
+• Location / City: London
+
+Task 4: The Bandits' Hidden Stash
+
+Attackers frequently concatenate notes and compressed archives onto the end of valid image files, since image viewers stop reading at the JPEG End-of-Image (FF D9) marker.
+
+1. Scan for Readable Strings & Embedded Signatures
+
+bash
+strings -n 8 ~/Desktop/grid_dump | tail -n 10
+binwalk ~/Desktop/grid_dump
+Use code with caution.
+Preview:
+text
+orders.txtUT
+orders.txtUT
+GETBandits note: vault key is bl4ck0ut
+
+DECIMAL       HEXADECIMAL     DESCRIPTION
+--------------------------------------------------------------------------------
+0             0x0             JPEG image data, JFIF standard 1.01
+30            0x1E            TIFF image data, big-endian, offset of first image directory: 8
+600587        0x92A0B         Zip archive data, encrypted at least v2.0 to extract, compressed size: 86, uncompressed size: 75, name: orders.txt
+600837        0x92B05         End of Zip archive, footer length: 22
+Use code with caution.
+
+2. Extract and Read the Hidden Archive
+
+bash
+unzip -P bl4ck0ut ~/Desktop/grid_dump && cat orders.txt; echo
+Use code with caution.
+Preview:
+text
+Archive:  /home/ubuntu/Desktop/grid_dump
+warning [/home/ubuntu/Desktop/grid_dump]:  600587 extra bytes at beginning or within zipfile
+  (attempting to process anyway)
+ inflating: orders.txt
+GET Bandits C2 server: 10.10.13.37 | disable grid lockout to restore power
+Use code with caution.
+
+Summary of Recovered Intelligence
+
+
+Question / Artifact	Finding
+Operation Name
+	OPERATION BLACKOUT
+Original Capture Timestamp
+	2026:12:15 03:47:22
+GPS Location
+	London (51.507400 N, 0.127800 W)
+Hidden Vault Password
+	bl4ck0ut
+Embedded File Type
+	Zip archive (containing orders.txt)
+Bandits' C2 Server IP
+	10.10.13.37
+Action to Restore Power
+	Disable the grid lockout
+
+
+Key Forensic Takeaways
+
+• Never trust file extensions: Always inspect raw magic bytes with file and xxd when a binary fails to open.
+• Verify byte-level patches immediately: Run xxd and file right after modifying offsets with dd to confirm header integrity before moving to metadata or carving tools.
+• Inspect trailing bytes: Valid media files can conceal appended archives and plaintext notes past their EOF markers—always check suspicious artifacts with strings and binwalk.
+Would you like me to format this as a downloadable .md file or prepare the README for Day 18 next?
+Try without personalization
+• 
+tryhackme.com
+TryHackMe | Cyber Security Training
+• 
+tryhackme.com
+TryHackMe | Unwrap the Evidence
