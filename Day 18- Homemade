@@ -1,0 +1,37 @@
+# TryHackMe: Advent of Cyber 2026 — Day 18: Homemade – Living Off the Land
+
+![TryHackMe](https://shields.io)
+![Category](https://shields.io)
+![Focus](https://shields.io)
+![Status](https://shields.io)
+
+## Room Overview
+* **Room Title:** Homemade – Living Off the Land (`livingofftheland-aoc2026`)
+* **Event:** TryHackMe Advent of Cyber 2026 (Day 18)
+* **Target Host:** `WAREVILLE-DSKTP-007.eu-west-1.compute.internal` (`10.82.79.212`)
+* **Compromised Account:** `WAREVILLE-DSKTP\Administrator`
+* **Tools Used:** PowerShell (`Get-WinEvent`), Windows Event Viewer (`eventvwr.msc`), CyberChef, Windows Sysmon
+
+### Scenario
+An EDR alert triggered for unusual outbound HTTP traffic originating from `WAREVILLE-DSKTP-007`, a control room workstation in Wareville, without any preceding antivirus detections. By analyzing saved Windows Sysmon event logs (`task3-logs.evtx`, `task4-logs.evtx`, and `task5-logs.evtx`), this investigation reconstructs the full multi-stage **Living Off the Land (LOLBins)** attack chain across initial execution, payload staging, and privileged persistence.
+
+---
+
+## Task 1 & Task 2: Introduction & Living Off the Land Concepts
+* **Living Off the Land (LOL):** An adversary technique that abuses legitimate, pre-installed operating system binaries and administrative utilities (**LOLBins**) rather than dropping custom malware executables.
+* **Why Defenders Struggle to Detect LOLBins:**
+  * Binaries such as `powershell.exe`, `certutil.exe`, and `schtasks.exe` are digitally signed by Microsoft and routinely used by system administrators.
+  * Traditional signature-based antivirus tools rarely flag trusted native binaries unless behavioral telemetry and command-line arguments are inspected.
+* **Key Sysmon Event IDs Analyzed:**
+  * **Event ID 1 (`Process Create`):** Captures full command-line execution (`CommandLine`), parent process (`ParentImage`), user context, and file hashes.
+  * **Event ID 3 (`Network Connection`):** Logs outbound TCP/UDP connections, source/destination IPs, ports, and initiating processes.
+  * **Event ID 11 (`FileCreate`):** Records files written to disk (`TargetFilename`) along with the creating process.
+
+---
+
+## Task 3: Fileless Execution via PowerShell (`task3-logs.evtx`)
+
+### Investigation Steps
+1. Open PowerShell and extract Sysmon events from `task3-logs.evtx` (avoiding Event Viewer MMC `.NET` snap-in crashes on large event traces):
+   ```powershell
+   Get-WinEvent -Path "\$env:USERPROFILE\Desktop\task3-logs.evtx" | Format-List Id, Message
